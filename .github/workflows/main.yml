@@ -6,39 +6,11 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 17
-      - uses: gradle/actions/setup-gradle@v3
-        with:
-          gradle-version: '8.7'
-      - name: Unzip project
-        run: if [ -f GlassBall.zip ]; then unzip -o GlassBall.zip; fi
-      - name: Build
-        run: |
-          cd "$(dirname "$(find . -name settings.gradle | head -1)")"
-          cat > settings.gradle <<'EOF'
-          pluginManagement {
-            repositories {
-              maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
-              google()
-              gradlePluginPortal()
-            }
-          }
-          dependencyResolutionManagement {
-            repositories {
-              maven { url 'https://maven-central.storage-download.googleapis.com/maven2/' }
-              google()
-            }
-          }
-          include ':app'
-          EOF
-          for i in 1 2 3; do
-            gradle assembleDebug && exit 0
-            sleep 60
-          done
-          exit 1
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: 8.7 }
+      - run: gradle assembleDebug
       - uses: actions/upload-artifact@v4
         with:
-          name: GlassBall-apk
-          path: '**/app-debug.apk'
+          name: GlassPanel-apk
+          path: app/build/outputs/apk/debug/*.apk
